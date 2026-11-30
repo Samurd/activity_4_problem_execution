@@ -1,0 +1,219 @@
+{
+  "schemaVersion": "uizze.visual-evidence.v1",
+  "scope": "Estiba inventory dashboard, ledger and forms; 1487×1058 desktop design reference",
+  "platform": "web",
+  "sources": [
+    {
+      "path": "../app/layout.tsx",
+      "sha256": "fd435cc7621fa6c3082d7cf0f997ce2eda021d3be5f50776e7e61548897f88bb"
+    },
+    {
+      "path": "../app/page.tsx",
+      "sha256": "59d549d638c6fbadcf82f530627c511a89175e7538009f32f11db0d5d39b8d4d"
+    },
+    {
+      "path": "../app/globals.css",
+      "sha256": "59ad3328bcb4fb0918637f7122a9d56df9cf430f44e5c0afbc6ef7c0d0bd6f52"
+    },
+    {
+      "path": "../app/inventory-app.tsx",
+      "sha256": "0f3fc88e59814f2f383efa865549c905217dd1a5fd8446b723471623b9cb0cd4"
+    },
+    {
+      "path": "../app/inventory-dialogs.tsx",
+      "sha256": "6b9fa669460eed01111d76c187cd3d28f71db2f5e5d3d4e91dbab9f4841ab17e"
+    },
+    {
+      "path": "../app/inventory-model.ts",
+      "sha256": "7461b57e7f00f079a42b9187164ac32cac42c7c8602aef57e1a4c343da06fdfe"
+    },
+    {
+      "path": "../app/inventory-store.ts",
+      "sha256": "df8e9ffe1d3e8650752da00295bb6867fe17dbcd84f59a1002e8329e1424e816"
+    },
+    {
+      "path": "../app/inventory-ui.tsx",
+      "sha256": "d068d6d1f52fa79c62f5b7ea64ec9ae964e98b636020e62332b2072c574fa411"
+    },
+    {
+      "path": "../public/estiba.svg",
+      "sha256": "f5a0cbaabc3c8fdeb55e949eba34c330e9283d0a5743c40e07a4f42dd1313ad3"
+    },
+    {
+      "path": "../next.config.ts",
+      "sha256": "72f117d10803df84906a63b4070a04ceef9f4315e174b3de23f282efc0e0c8e4"
+    }
+  ],
+  "comparison": "target",
+  "target": {
+    "path": "target.png",
+    "kind": "image",
+    "sha256": "4923179cb518a2f5a72b67736ba2d5e9df4d55b4612e68931ca27706054be3eb"
+  },
+  "requiredChecks": [
+    {
+      "id": "dashboard",
+      "kind": "visual"
+    },
+    {
+      "id": "narrow",
+      "kind": "visual"
+    },
+    {
+      "id": "mobile",
+      "kind": "visual"
+    },
+    {
+      "id": "mobile-dialog",
+      "kind": "interaction"
+    },
+    {
+      "id": "history",
+      "kind": "interaction"
+    },
+    {
+      "id": "validation",
+      "kind": "interaction"
+    }
+  ],
+  "checks": [
+    {
+      "id": "dashboard",
+      "kind": "visual",
+      "status": "pass",
+      "state": "Desktop, example ledger",
+      "environment": {
+        "kind": "browser",
+        "name": "Chrome for Testing 157",
+        "width": 1487,
+        "height": 1058
+      },
+      "observed": "Compared directly with the 1487×1058 reference: matching shell, panel geometry and hierarchy. Font, sample transactions and border tones differ. Alert rows show actual minimums instead of unimplemented shelf locations.",
+      "artifacts": [
+        {
+          "path": "desktop.png",
+          "kind": "image",
+          "sha256": "fecdbfc5b97ac69de414f89da63950c732f2dcad7776d3c8e40c2260198ba62c"
+        }
+      ]
+    },
+    {
+      "id": "narrow",
+      "kind": "visual",
+      "status": "pass",
+      "state": "320px, saved inventory",
+      "environment": {
+        "kind": "browser",
+        "name": "Chrome for Testing 157",
+        "width": 320,
+        "height": 750
+      },
+      "observed": "Navigation, cards and actions fit the viewport without horizontal overflow; buttons wrap without lost labels.",
+      "artifacts": [
+        {
+          "path": "narrow.png",
+          "kind": "image",
+          "sha256": "01dd5dc8da724244029b7bff2f7443b07708d320c3b601cd860408fcb5c23867"
+        }
+      ]
+    },
+    {
+      "id": "mobile",
+      "kind": "visual",
+      "status": "pass",
+      "state": "390px, no low-stock alerts",
+      "environment": {
+        "kind": "browser",
+        "name": "Chrome for Testing 157",
+        "width": 390,
+        "height": 844
+      },
+      "observed": "The ledger and alerts stack, the KPI values share a baseline, and the dashboard scan returned zero violations.",
+      "artifacts": [
+        {
+          "path": "mobile.png",
+          "kind": "image",
+          "sha256": "a710c3865c7d257c227d3ce8b96fa0046d8a1176cac94dd2f656a539f9fef7f7"
+        }
+      ]
+    },
+    {
+      "id": "mobile-dialog",
+      "kind": "interaction",
+      "status": "pass",
+      "state": "390px, register movement",
+      "environment": {
+        "kind": "browser",
+        "name": "Chrome for Testing 157",
+        "width": 390,
+        "height": 844
+      },
+      "observed": "Form fits the viewport; zero automated accessibility violations. Escape restores focus to the opener.",
+      "artifacts": [
+        {
+          "path": "mobile-form.png",
+          "kind": "image",
+          "sha256": "154ef07348d3f8680cf8f96f13d0f24be7aa255ac2b1785dd3a29ee458cce91c"
+        }
+      ],
+      "steps": [
+        "Open Registrar movimiento",
+        "Confirm selected product and available stock",
+        "Press Escape and verify focus"
+      ]
+    },
+    {
+      "id": "history",
+      "kind": "interaction",
+      "status": "pass",
+      "state": "Desktop, saved transactions",
+      "environment": {
+        "kind": "browser",
+        "name": "Chrome for Testing 157",
+        "width": 1487,
+        "height": 1058
+      },
+      "observed": "The three resulting balances remain 7, 2 and 10 after reload. The initial entry preserves the product name and SKU before editing.",
+      "artifacts": [
+        {
+          "path": "history.png",
+          "kind": "image",
+          "sha256": "f41c4f90a835e3045ef5bbb3e08f2340b8286394c0a8f2e021d6e6c2a9d05c8b"
+        }
+      ],
+      "steps": [
+        "Create product with 10 units",
+        "Edit name and SKU",
+        "Withdraw 8 and receive 5",
+        "Open product history, filter by type and reload"
+      ]
+    },
+    {
+      "id": "validation",
+      "kind": "interaction",
+      "status": "pass",
+      "state": "Desktop, insufficient stock",
+      "environment": {
+        "kind": "browser",
+        "name": "Chrome for Testing 157",
+        "width": 1487,
+        "height": 1058
+      },
+      "observed": "Alert and invalid field visible together; correcting the quantity clears the validation state. A failed storage write does not add a ledger entry.",
+      "artifacts": [
+        {
+          "path": "validation.png",
+          "kind": "image",
+          "sha256": "adf771e637d5e32b0f9df8f9b67e13e84c2aa6ab745053acc36b68fc92dc35fa"
+        }
+      ],
+      "steps": [
+        "Enter a withdrawal above the available stock",
+        "Submit and confirm accessible error",
+        "Correct quantity and verify error clears",
+        "Simulate storage write failure and verify unchanged ledger"
+      ]
+    }
+  ],
+  "unresolved": []
+}

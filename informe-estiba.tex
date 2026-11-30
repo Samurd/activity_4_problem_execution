@@ -1,0 +1,353 @@
+% Archivo principal (UTF-8). Compilar desde la raíz con pdfLaTeX, dos veces.
+% En Overleaf, subir también las capturas de .visual-evidence. Si se colocan en
+% una carpeta visible llamada evidencias, cambiar \CarpetaEvidencias abajo.
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[english,spanish,es-nodecimaldot]{babel}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{amsmath}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{xcolor}
+\usepackage[hidelinks]{hyperref}
+
+% Completar el programa, el semestre y la ciudad y fecha antes de exportar.
+\newcommand{\Institucion}{Corporación Universitaria Iberoamericana}
+\newcommand{\Programa}{[Nombre del programa]}
+\newcommand{\Semestre}{[Número de semestre]}
+\newcommand{\Asignatura}{Métodos de construcción de software}
+\newcommand{\Grupo}{\texttt{26102026\_C2\_202634}}
+\newcommand{\Unidad}{Unidad de Aprendizaje II}
+\newcommand{\Actividad}{Actividad 4: Ejecución de problemática}
+\newcommand{\Docente}{Fanny Leon}
+\newcommand{\Participantes}{Samuel David Viloria Suarez}
+\newcommand{\FechaEntrega}{[Ciudad y fecha de entrega]}
+\newcommand{\CarpetaEvidencias}{.visual-evidence}
+
+\definecolor{EstibaVerde}{HTML}{3D552C}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.55em}
+\setlength{\emergencystretch}{2em}
+\renewcommand{\arraystretch}{1.18}
+\addto\captionsspanish{\renewcommand{\refname}{Referencias bibliográficas}}
+\hypersetup{
+  pdftitle={Estiba: Sistema web de gestión de inventario y trazabilidad de movimientos},
+  pdfsubject={Informe técnico de ejecución del proyecto de software}
+}
+\newcommand{\captura}[3]{%
+  \begin{figure}[!htbp]
+    \centering
+    \IfFileExists{\CarpetaEvidencias/#1}{%
+      \includegraphics[width=\linewidth,height=0.37\textheight,keepaspectratio]{\CarpetaEvidencias/#1}%
+    }{%
+      \fbox{\parbox[c][3cm][c]{0.85\linewidth}{\centering
+        Captura no encontrada. Agregar el archivo \nolinkurl{#1} a la carpeta de evidencias.}}%
+    }%
+    \caption{#2. Fuente: captura propia de Estiba con datos de prueba.}
+    \label{#3}
+  \end{figure}%
+}
+
+\begin{document}
+
+\begin{titlepage}
+  \centering
+  \vspace*{1.5cm}
+  {\large \Institucion\par}
+  {\large \Asignatura\par}
+  {\normalsize Grupo: \Grupo\par}
+  {\normalsize \Unidad\par}
+  \vspace{2cm}
+  {\large\bfseries \Actividad\par}
+  \vspace{0.9cm}
+  {\color{EstibaVerde}\rule{0.68\linewidth}{1.2pt}\par}
+  \vspace{0.45cm}
+  {\Huge\bfseries Estiba\par}
+  \vspace{0.25cm}
+  {\LARGE Sistema web de gestión de inventario\\[0.15em] y trazabilidad de movimientos\par}
+  \vspace{0.45cm}
+  {\color{EstibaVerde}\rule{0.68\linewidth}{1.2pt}\par}
+  \vspace{1.4cm}
+  \begin{tabularx}{0.94\linewidth}{@{}lX@{}}
+    \textbf{Programa} & \Programa \\
+    \textbf{Semestre} & \Semestre \\
+    \textbf{Responsable técnico (docente)} & \Docente \\
+    \textbf{Estudiante} & \Participantes \\
+  \end{tabularx}
+  \vfill
+  {\large\FechaEntrega\par}
+\end{titlepage}
+
+\section*{Resumen}
+% INICIO_RESUMEN
+Estiba es un sistema web que permite administrar las existencias de un almacén y consultar el origen de sus variaciones. El proyecto parte de un problema operativo: conocer el estado actual del inventario no basta cuando también se necesita explicar por qué cambió. Si una planilla se modifica directamente o si las entradas y salidas se registran en documentos separados, se dificulta reconstruir el saldo y distinguir una operación válida de una inconsistencia. Por esa razón, el objetivo fue implementar un prototipo que reuniera el catálogo, el estado de las existencias y el historial de movimientos, sin exigir la configuración de una base de datos ni la creación de cuentas.
+
+El trabajo siguió un enfoque iterativo e incremental. Primero se definieron el alcance y los criterios de aceptación del catálogo, el registro de movimientos y la persistencia. Después se implementaron las reglas de negocio, las pantallas y el almacenamiento local. Finalmente se verificaron los recorridos en el navegador y se ajustó la interfaz para pantallas estrechas. No se adoptó un marco formal como Scrum: la organización del trabajo se basó en entregas parciales, verificación por criterios y corrección de los problemas observados. Esta forma de ejecución permitió comprobar el cálculo de existencias junto con su presentación, en lugar de evaluar únicamente si la aplicación compilaba.
+
+La aplicación se construyó con Next.js, React y TypeScript. Los productos contienen un identificador interno, un nombre, un código SKU, una categoría y un stock mínimo. Los movimientos registran el tipo de operación, la cantidad, el motivo, la fecha, los saldos anterior y resultante y una copia del nombre y el SKU vigentes al momento del registro. Cuando el stock inicial es mayor que cero, el sistema lo guarda como una entrada. Las existencias se consultan a partir del historial; no se editan directamente desde el formulario del producto. Esta separación permite corregir los datos del catálogo sin modificar retroactivamente la información de una operación anterior.
+
+La validación combinó comprobaciones del modelo, ejecución de la compilación de producción y pruebas de interacción. En un caso controlado se creó un producto con diez unidades, se editaron su nombre y su SKU, se registró una salida de ocho unidades y después una entrada de cinco. Los saldos resultantes fueron diez, dos y siete unidades, respectivamente. El historial mantuvo estos valores al recargar la página y conservó la identificación original en el registro de apertura. También se verificó el rechazo de un SKU duplicado y de una salida superior al saldo disponible. Al simular un fallo de escritura, la aplicación informó el problema sin agregar un movimiento. Al encontrar datos inválidos, evitó sobrescribirlos. Se revisó el comportamiento visual en escritorio y en anchos de trescientos veinte y trescientos noventa píxeles.
+
+Los resultados muestran que el prototipo permite gestionar y explicar variaciones de inventario dentro del entorno probado. El almacenamiento mediante localStorage reduce los requisitos de instalación, pero los datos quedan asociados al origen y al perfil del navegador. Por ello, se pueden perder al borrar los datos del sitio y no se comparten entre dispositivos. Las pruebas tampoco demuestran la capacidad de operar en paralelo entre distintos usuarios ni de mantener un registro a prueba de modificaciones. Estiba puede utilizarse como demostración académica, herramienta de capacitación o punto de partida para un inventario individual de bajo riesgo. Para una adopción operativa más exigente, se recomienda incorporar mecanismos de respaldo y recuperación, persistencia centralizada, autenticación y controles de integridad acordes con el nivel de riesgo del almacén.
+% FIN_RESUMEN
+
+\textbf{Palabras clave:} gestión de inventario, trazabilidad, movimientos de stock, almacenamiento local, desarrollo iterativo, aplicaciones web.
+
+\clearpage
+\begin{otherlanguage}{english}
+\section*{Abstract}
+% INICIO_ABSTRACT
+Estiba is a web application for managing warehouse stock and tracing the operations that change it. The project addresses a simple operational problem: knowing the current quantity is not enough when someone also needs to explain how that quantity was reached. Direct edits to a spreadsheet or the use of separate documents for receipts and withdrawals can make it difficult to reconstruct a balance and tell a valid operation from an inconsistency. The objective was therefore to develop a prototype that brought together a product catalog, current stock information, and movement history without requiring users to configure a database or create an account.
+
+The project used an iterative and incremental approach. The first step was to define the scope and acceptance criteria for the catalog, movement recording, and persistence. The business rules, application screens, and browser storage were then implemented. The final stage involved exercising the application in a browser and adjusting the layout for narrow screens. The work did not adopt a formal framework such as Scrum. Instead, it was organized around partial deliveries, checks against defined criteria, and corrections based on observed issues. This approach allowed stock calculations and their presentation to be tested together rather than treating successful compilation as sufficient evidence that the software worked.
+
+The application was built with Next.js, React, and TypeScript. Each product has an internal identifier, name, stock keeping unit code, category, and minimum stock level. Each movement records the operation type, quantity, reason, time, balances before and after the operation, and a copy of the product name and code as they appeared at the time of recording. When a product starts with a positive quantity, opening stock is stored as an incoming movement. The application derives available stock from the movement history instead of allowing direct edits to the balance in the product form. This design separates catalog updates from stock operations and prevents a change to the product description from silently rewriting previous records.
+
+Validation combined model checks, a production build, and browser interaction tests. In one controlled scenario, a product was created with ten units. Its name and stock keeping unit code were then edited, eight units were withdrawn, and five units were received. The resulting balances were ten, two, and seven units, respectively. These values remained in the history after a page reload, and the opening balance entry retained the original product name and code. Additional checks covered rejection of a duplicate code and rejection of a withdrawal that exceeded available stock. When a storage write failure was simulated, the application reported the error without adding a movement. When it encountered invalid stored data, it did not overwrite that data. The layout was also inspected on a desktop viewport and at widths of three hundred twenty and three hundred ninety pixels.
+
+The results indicate that the prototype can manage stock and explain changes within the tested environment. Using localStorage lowers installation requirements, but it also ties the data to a particular browser profile and web origin. Clearing site data can remove the records, and the application does not share the inventory across devices. The tests do not establish support for concurrent work by different users or for a tamper resistant audit trail. The prototype can support classroom demonstrations, introductory training, or low risk individual inventory tracking. More demanding operational use would require backup and recovery procedures, centralized storage, authentication, and integrity controls selected according to the risks and needs of the warehouse.
+% FIN_ABSTRACT
+
+\textbf{Keywords:} inventory management, traceability, stock movements, local storage, iterative development, web applications.
+\end{otherlanguage}
+
+\clearpage
+\section{Introducción}
+
+En este proyecto, el control de inventario comprende dos tareas distintas: determinar cuántas unidades hay disponibles y explicar las operaciones que produjeron ese saldo. Conservar solo el dato final permite responder la primera pregunta, pero no identificar si la variación se debió a una entrada, una salida o un error. En Estiba, la trazabilidad consiste en relacionar cada operación con un producto y conservar el momento, el motivo y los saldos correspondientes. No se entiende como seguimiento de lotes o unidades serializadas, ni como auditoría certificada.
+
+\textbf{Pregunta orientadora.} ¿Cómo construir una aplicación web de alcance acotado que permita gestionar y reconstruir las variaciones de stock de un almacén, usando únicamente el almacenamiento del navegador, sin perder coherencia entre los productos, sus existencias y el historial al recargar la página?
+
+Como antecedente metodológico, Zapata Jaramillo y Arango Isaza proponen partir del problema y de su dominio, en lugar de definir la solución de software antes de identificar la necesidad \cite{unc}. Para este proyecto, ello significó formular primero el problema de reconstrucción de saldos y después decidir cómo representarlo en una interfaz. La revisión de Zumba Gamboa y León Arreaga ayuda a distinguir entre enfoques tradicionales y ágiles de construcción de software \cite{evolucion}. Se escogió una ejecución incremental porque el catálogo, las reglas de movimientos y el guardado local podían verificarse progresivamente. El trabajo de Hernández Bejarano y Baquero Rey fundamenta la incorporación de controles y buenas prácticas durante el ciclo de desarrollo \cite{seguro}; en este caso se priorizaron la validación de entradas y el manejo de fallos del almacenamiento, sin equipararlos a una auditoría de seguridad.
+
+El uso de \texttt{localStorage} se justifica por el alcance académico y el bajo costo de puesta en marcha. La documentación de MDN establece que este almacenamiento pertenece al origen del documento y que normalmente persiste entre sesiones del navegador \cite{mdn}. Estas propiedades permiten demostrar persistencia local sin instalar una base de datos. No resuelven, sin embargo, la sincronización, el respaldo ni el control de acceso, de modo que la elección solo es adecuada para el alcance definido.
+
+\subsection{Objetivo general}
+
+Implementar y validar una aplicación web de inventario y trazabilidad de movimientos para un almacén, con persistencia local y sin dependencia de un servicio de base de datos.
+
+\subsection{Objetivos específicos}
+
+\begin{enumerate}
+  \item Crear un catálogo con SKU único, categoría y umbral mínimo, con opciones de edición, búsqueda y filtrado.
+  \item Registrar entradas y salidas con el motivo y los saldos anterior y resultante, e impedir salidas que dejen stock negativo.
+  \item Mostrar alertas de stock y un historial filtrable que conserve la información original de cada operación.
+  \item Verificar la persistencia, la respuesta a errores y la interacción en escritorio y móvil mediante escenarios reproducibles.
+\end{enumerate}
+
+\section{Materiales y métodos}
+
+\subsection{Entorno y herramientas}
+
+Se utilizó el repositorio de Estiba, un equipo local Linux con Node.js y npm, un navegador Chrome for Testing y datos ficticios. Next.js, React y TypeScript se emplearon para construir la aplicación, y CSS para adaptar el diseño. Next.js diferencia los componentes que se ejecutan en el servidor de aquellos que necesitan estado o acceso a APIs del navegador \cite{nextclient}. Estiba concentra la interacción y el acceso a \texttt{localStorage} en componentes de cliente; la compilación de producción prerenderiza la página inicial.
+
+Para comprobar el paso de desarrollo a ejecución de producción se utilizaron \texttt{npm run dev}, \texttt{npm run build} y \texttt{npm run start}, según el flujo documentado en el proyecto y las opciones de ejecución de Next.js \cite{nextdeploy,readme}. La versión de producción se sirvió localmente para las pruebas. No se realizó un despliegue público. ESLint revisó el código y una herramienta de automatización de navegador ejecutó recorridos y capturó pantallas. Las verificaciones automatizadas de accesibilidad se realizaron con axe-core.
+
+\subsection{Planeación, ejecución y seguimiento}
+
+Se organizó el trabajo en cuatro etapas. El Cuadro~\ref{tab:seguimiento} vincula los propósitos, las actividades y la evidencia disponible; no se presentan cronogramas históricos ni reuniones que no quedaron documentados.
+
+\begin{table}[!htbp]
+  \small
+  \caption{Seguimiento de la ejecución por etapa.}
+  \label{tab:seguimiento}
+  \begin{tabularx}{\linewidth}{@{}p{0.20\linewidth}XX@{}}
+    \toprule
+    \textbf{Etapa} & \textbf{Propósito y trabajo ejecutado} & \textbf{Evidencia o criterio de cierre} \\
+    \midrule
+    Alcance y diseño & Identificar la necesidad de reconstruir saldos y delimitar las funciones de la primera versión. & Tres vistas: Resumen, Inventario y Movimientos; almacenamiento para un solo almacén. \\
+    Implementación & Construir catálogo, reglas para entradas y salidas, historial y persistencia. & El saldo se deriva de movimientos; no se admiten SKU duplicados ni salidas sin existencias suficientes. \\
+    Validación y ajuste & Probar escenarios válidos e inválidos, recarga y adaptación de la interfaz. & Casos del Cuadro~\ref{tab:pruebas}, compilación de producción y capturas. \\
+    Entrega local & Documentar arranque, límites y uso de la aplicación. & Código, \texttt{README.md}, informe técnico y evidencias de navegación. \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+El seguimiento se hizo por criterios observables. Por ejemplo, al probar una pantalla de 320 píxeles se detectó un desbordamiento horizontal en la navegación. Se ajustaron los controles y la comprobación se repitió sobre la compilación final. Este caso muestra cómo se utilizó la ejecución del proyecto para identificar un problema, aplicar un cambio acotado y confirmar su efecto.
+
+\subsection{Diseño de datos y reglas de negocio}
+
+El catálogo y los movimientos se serializan juntos en una estructura JSON versionada. El identificador interno vincula los movimientos con el producto, mientras que el nombre y el SKU se guardan también en cada movimiento como datos históricos. La búsqueda y los filtros facilitan la consulta, pero no alteran los registros. Las cantidades son enteros; para cada operación se aplica:
+\[
+  S_{\mathrm{resultante}} =
+  \begin{cases}
+    S_{\mathrm{anterior}} + q, & \text{para una entrada},\\
+    S_{\mathrm{anterior}} - q, & \text{para una salida},
+  \end{cases}
+  \qquad q>0.
+\]
+Para una salida se exige además $q \le S_{\mathrm{anterior}}$. Una existencia igual a cero se marca como \emph{Sin stock}; una existencia positiva igual o inferior al mínimo se marca como \emph{Stock bajo}. Al leer el almacenamiento se verifica la estructura y la continuidad de los saldos. Si falla una escritura no se confirma el cambio. Si el contenido guardado es inválido, no se sobrescribe desde la interfaz.
+
+\subsection{Recursos, valoración y situaciones previstas}
+
+Se reutilizaron el equipo disponible y las herramientas del proyecto. No se contrató un servicio de base de datos ni alojamiento para las pruebas descritas. El Cuadro~\ref{tab:costos} presenta un presupuesto de referencia para una réplica académica; las horas y la tarifa son supuestos de planeación y no representan tiempo registrado, facturas ni pagos efectuados.
+
+\begin{table}[!htbp]
+  \small
+  \caption{Valoración proyectada de recursos para una réplica del prototipo.}
+  \label{tab:costos}
+  \begin{tabularx}{\linewidth}{@{}Xrr@{}}
+    \toprule
+    \textbf{Recurso o actividad} & \textbf{Asignación prevista} & \textbf{Valor estimado (COP)} \\
+    \midrule
+    Delimitación, diseño y criterios de aceptación & 2 h & 40\,000 \\
+    Implementación de reglas e interfaz & 6 h & 120\,000 \\
+    Pruebas, ajustes y documentación & 4 h & 80\,000 \\
+    Equipo, navegador y herramientas ya disponibles & Reutilización & 0 adicional \\
+    \midrule
+    \textbf{Total con tarifa hipotética de 20\,000 COP/h} & \textbf{12 h} & \textbf{240\,000} \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+Se contemplaron tres situaciones: pérdida de datos por limpieza del navegador, rechazo de escrituras por falta de espacio y necesidad futura de compartir el almacén. Para la primera se informa al usuario sobre el carácter local del guardado y se recomienda no usar el prototipo como único registro de una operación crítica. Para la segunda se muestra un error y no se confirma la transacción. Para la tercera se proyecta una migración a almacenamiento centralizado como trabajo posterior, sin asumir que el proyecto actual cuenta con infraestructura o presupuesto para desplegarla.
+
+\subsection{Instrumento y criterios de calidad}
+
+Se definieron entradas de prueba y resultados esperados antes de comparar el comportamiento observado. Los criterios fueron: coherencia del saldo, unicidad del SKU, conservación de la información histórica, persistencia tras recarga, manejo de errores y uso en pantallas estrechas. Se combinaron comprobaciones del modelo con pruebas a través de la interfaz, porque una prueba aislada de la lógica no demuestra que el usuario pueda completar la operación. El Anexo~\ref{anexo:instrumento} presenta el formato de registro y los pasos para reproducir el escenario principal. El registro visual del proyecto reúne los estados capturados y sus dimensiones \cite{evidence}.
+
+\section{Resultados}
+
+El tablero de demostración presentó 6 productos, 263 unidades disponibles y 3 alertas de stock (Fig.~\ref{fig:resumen}). Estas cifras provienen de datos de ejemplo y no corresponden al escenario de validación ni a un almacén real. En el caso funcional se partió de un catálogo vacío y se creó un producto con stock mínimo de 2 unidades. El Cuadro~\ref{tab:saldo} resume las operaciones aceptadas y la Fig.~\ref{fig:saldo} muestra su efecto sobre el saldo.
+
+\begin{table}[!htbp]
+  \small
+  \centering
+  \caption{Reconstrucción del saldo en el escenario controlado, en unidades.}
+  \label{tab:saldo}
+  \begin{tabular}{@{}llrrr@{}}
+    \toprule
+    \textbf{Paso} & \textbf{Operación} & \textbf{Antes} & \textbf{Variación} & \textbf{Después} \\
+    \midrule
+    1 & Stock inicial & 0 & $+10$ & 10 \\
+    2 & Salida por pedido & 10 & $-8$ & 2 \\
+    3 & Entrada por recepción & 2 & $+5$ & 7 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\begin{figure}[!htbp]
+  \centering
+  \newcommand{\barra}[1]{\textcolor{EstibaVerde}{\rule{#1}{2.2mm}}}
+  \begin{tabular}{@{}l@{\hspace{1.5em}}ll@{}}
+    Stock inicial & \barra{50mm} & 10 \\
+    Después de la salida & \barra{10mm} & 2 \\
+    Después de la entrada & \barra{35mm} & 7 \\
+  \end{tabular}
+  \caption{Saldo después de cada operación aceptada. Escala: 5 mm de barra por unidad. Fuente: elaboración propia a partir del Cuadro~\ref{tab:saldo}.}
+  \label{fig:saldo}
+\end{figure}
+
+\begin{table}[!htbp]
+  \small
+  \caption{Criterios de aceptación y resultados observados.}
+  \label{tab:pruebas}
+  \begin{tabularx}{\linewidth}{@{}p{0.20\linewidth}XX@{}}
+    \toprule
+    \textbf{Caso} & \textbf{Resultado esperado} & \textbf{Resultado observado} \\
+    \midrule
+    CP-01. Alta y edición & Crear con stock inicial y editar nombre y SKU sin alterar el historial. & Se creó el saldo de 10; el movimiento inicial mantuvo \texttt{QA-001} tras el cambio a \texttt{QA-REN}. \\
+    CP-02. SKU duplicado & No aceptar un código ya existente, aunque cambien las mayúsculas. & La aplicación rechazó \texttt{qa-001} frente a \texttt{QA-001} y señaló el campo. \\
+    CP-03. Cantidad insuficiente & Rechazar una salida mayor que la disponibilidad. & La salida de 11 unidades con saldo 10 se rechazó; una comprobación posterior también rechazó 8 con saldo 7. \\
+    CP-04. Alerta y reposición & Mostrar alerta con saldo 2 y retirarla al subir el saldo a 7. & El saldo 2 activó la alerta de mínimo; la reposición dejó 7 unidades y el tablero móvil sin alertas. \\
+    CP-05. Persistencia & Mostrar los tres movimientos y sus saldos tras recargar. & El historial conservó 7, 2 y 10 unidades en orden del movimiento más reciente al más antiguo. \\
+    CP-06. Guardado inválido & Evitar confirmar una escritura fallida o reemplazar datos inválidos. & La cuota simulada no agregó registros; el contenido malformado se conservó y se deshabilitó la edición. \\
+    CP-07. Pantalla y teclado & Mostrar controles sin desbordamiento y devolver el foco al cerrar el diálogo. & Se comprobó el ajuste a 320 y 390 píxeles y se verificó la devolución del foco con Escape. \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+La compilación de producción y la revisión de tipos finalizaron correctamente. ESLint informó cero errores y una advertencia en un archivo de ejemplo de una habilidad, ajeno a la aplicación. En los escaneos automatizados se observaron cero violaciones en el resumen de escritorio, el resumen móvil y el formulario móvil evaluados. Esta cifra describe únicamente los estados y las reglas revisados; no certifica la accesibilidad de todo el sistema. Los resultados son descriptivos y se basan en casos funcionales predefinidos. No hubo una muestra de usuarios ni un diseño experimental que justificara pruebas de significancia estadística.
+
+\section{Discusión}
+
+La pregunta orientadora se respondió para el contexto previsto: el almacenamiento del navegador fue suficiente para conservar el catálogo y reconstruir la secuencia de saldos tras una recarga. En el escenario principal, el saldo final de siete unidades no es un valor aislado. Se explica por una apertura de diez, una salida de ocho y una entrada de cinco. La conservación del nombre y del SKU previos permite interpretar la apertura incluso después de editar el catálogo. Separar la descripción del producto de su historia elimina la posibilidad de que una edición ordinaria de nombre o código reescriba las referencias históricas en la aplicación.
+
+El guardado local simplificó la puesta en marcha y permitió concentrar el esfuerzo en las reglas del inventario y su interfaz. Su costo es que el historial depende del navegador y del origen web. Por ejemplo, acceder a la misma aplicación desde otro dispositivo o desde un puerto distinto no recupera automáticamente el inventario anterior \cite{mdn}. Además, una persona con acceso al navegador puede modificar o borrar su almacenamiento. Las validaciones reducen inconsistencias accidentales, pero no prueban autenticidad ni atribuyen movimientos a usuarios identificados.
+
+Los recorridos en muestras sintéticas permiten detectar fallas concretas, pero no estimar eficiencia operativa, satisfacción ni tasas de error en un almacén real. Tampoco se evaluaron volúmenes grandes, equipos múltiples o navegadores distintos de Chrome. Una evaluación posterior debería medir tiempos para registrar y localizar movimientos, observar a usuarios durante tareas representativas y probar restauración de respaldos antes de decidir un despliegue operativo.
+
+\section{Conclusiones}
+
+\begin{enumerate}
+  \item Estiba cumplió el alcance del prototipo: el catálogo, el resumen de existencias y el historial permiten consultar cuánto stock hay y qué operaciones produjeron el saldo. El caso validado conservó las transacciones y el saldo final de siete unidades después de recargar.
+  \item Las reglas de negocio evitaron SKU duplicados y salidas superiores al stock disponible. La persistencia de los datos históricos del producto hizo posible consultar la identidad registrada antes de una edición del catálogo.
+  \item La ejecución iterativa permitió identificar y corregir un desbordamiento móvil a partir de evidencia. Se comprobó también la diferencia entre construir una versión de producción y publicarla: se ejecutó la primera en un entorno local, sin despliegue público.
+  \item El prototipo es adecuado para capacitación, demostración o control individual de bajo riesgo. Antes de usarlo como registro principal se recomienda incorporar exportación y restauración respaldada; si se requiere trabajo multiusuario, se necesitan almacenamiento centralizado, autenticación, permisos y un registro de auditoría protegido.
+\end{enumerate}
+
+\begin{thebibliography}{9}
+  \bibitem{unc} C. M. Zapata Jaramillo y F. Arango Isaza, ``UNC-Method: un método de desarrollo de software basado en problemas,'' \emph{Ingeniería e Investigación}, vol. 29, n.º 1, pp. 69--75, 2009. [En línea]. Disponible en: \url{https://revistas.unal.edu.co/index.php/ingeinv/article/view/15145}
+  \bibitem{evolucion} J. P. Zumba Gamboa y C. A. León Arreaga, ``Evolución de las metodologías y modelos utilizados en el desarrollo de software,'' \emph{INNOVA Research Journal}, vol. 3, n.º 10, pp. 20--33, 2018, doi: \href{https://doi.org/10.33890/innova.v3.n10.2018.651}{10.33890/innova.v3.n10.2018.651}.
+  \bibitem{seguro} M. Hernández Bejarano y L. E. Baquero Rey, \emph{Ciclo de vida de desarrollo ágil de software seguro}. Bogotá, Colombia: Fundación Universitaria Los Libertadores, 2020. [En línea]. Disponible en: \url{https://repository.libertadores.edu.co/handle/11371/3808}
+  \bibitem{mdn} MDN Web Docs, ``Window: localStorage property.'' Accedido: 29 nov. 2026. [En línea]. Disponible en: \url{https://developer.mozilla.org/en-US/docs/Web/API/Window/localStorage}
+  \bibitem{nextclient} Vercel, ``Server and Client Components,'' \emph{Next.js Documentation}. Accedido: 29 nov. 2026. [En línea]. Disponible en: \url{https://nextjs.org/docs/app/getting-started/server-and-client-components}
+  \bibitem{nextdeploy} Vercel, ``Deploying,'' \emph{Next.js Documentation}. Accedido: 29 nov. 2026. [En línea]. Disponible en: \url{https://nextjs.org/docs/app/getting-started/deploying}
+  \bibitem{readme} Proyecto Estiba, ``README: gestión de inventario y trazabilidad de movimientos,'' documentación del repositorio, \path{README.md}, 2026.
+  \bibitem{evidence} Proyecto Estiba, ``Registro de verificación visual y funcional,'' evidencia interna del repositorio, \path{.visual-evidence/visual-evidence.json}, 2026.
+\end{thebibliography}
+
+\section{Productos obtenidos}
+
+\begin{itemize}
+  \item \textbf{Prototipo web Estiba:} código fuente en \path{app/}, con vistas de resumen, catálogo e historial, y formularios para administrar productos y registrar movimientos.
+  \item \textbf{Modelo y persistencia local:} reglas de stock y validación del historial en \path{app/inventory-model.ts} y acceso a los datos del navegador en \path{app/inventory-store.ts}.
+  \item \textbf{Documentación e instrumentos:} guía de arranque en \path{README.md}, matriz de pruebas en el Cuadro~\ref{tab:pruebas}, instructivo en el Anexo~\ref{anexo:instrumento} y registro técnico de verificación en \path{.visual-evidence/visual-evidence.json}.
+  \item \textbf{Evidencia de ejecución:} copias de las capturas del catálogo vacío, alta y edición, tablero, movimientos, validación y adaptación móvil, incorporadas en el Anexo~\ref{anexo:capturas}.
+\end{itemize}
+
+\clearpage
+\appendix
+\section{Instrumento de recolección e instructivo}
+\label{anexo:instrumento}
+
+\subsection{Ficha para registrar una prueba}
+
+Completar una fila por caso. Para una prueba fallida se anota la incidencia, su corrección y el resultado de la repetición. El Cuadro~\ref{tab:pruebas} es el consolidado de los casos observados para este informe.
+
+\begin{table}[!htbp]
+  \small
+  \caption{Campos del instrumento de recolección.}
+  \begin{tabularx}{\linewidth}{@{}lX@{}}
+    \toprule
+    \textbf{Campo} & \textbf{Dato a registrar} \\
+    \midrule
+    Identificación & Código del caso, fecha y responsable de la ejecución. \\
+    Entorno & Navegador, versión de la aplicación, ancho de pantalla y estado inicial. \\
+    Entradas y pasos & Producto, cantidad, tipo, motivo y acciones ejecutadas. \\
+    Resultado esperado y observado & Saldo esperado, saldo mostrado, alerta o mensaje según el caso. \\
+    Dictamen y soporte & Cumple o no cumple, captura asociada, incidencia y resultado de repetición. \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\subsection{Guía para ejecutar y comprobar el proyecto}
+
+\begin{enumerate}
+  \item Desde la raíz del proyecto ejecutar \texttt{npm install} si no están instaladas las dependencias y luego \texttt{npm run dev}. Abrir \url{http://localhost:3000}. Para verificar la versión de producción, compilar con \texttt{npm run build} y arrancar con \texttt{npm run start}, sin otro servidor ocupando el mismo puerto.
+  \item En un perfil de prueba, seleccionar \textbf{Datos de ejemplo} y luego \textbf{Empezar sin ejemplos}, antes de guardar el primer cambio. Abrir \textbf{Inventario} y comprobar que el catálogo está vacío. No borrar los datos de un perfil con inventario real para realizar esta prueba.
+  \item Crear \emph{Caja de prueba}, SKU \texttt{QA-001}, categoría \emph{Pruebas}, mínimo de 2 y stock inicial de 10. Antes de editar el producto, intentar crear otro con SKU \texttt{qa-001}; el sistema debe rechazarlo.
+  \item Editar el producto a \emph{Caja renovada} con SKU \texttt{QA-REN}. Intentar una salida de 11 unidades y comprobar que el sistema la rechaza. Corregir la cantidad a 8, registrar la salida y comprobar el saldo 2 y la alerta de stock bajo.
+  \item Registrar una entrada de 5 unidades y comprobar el nuevo saldo de 7. En el detalle del producto seleccionar \textbf{Ver historial del producto}. Verificar que la apertura conserva el nombre y el SKU anteriores y que las operaciones muestran el saldo resultante correcto.
+  \item Recargar la página y verificar que siguen apareciendo los tres movimientos. Abrir el resumen y el formulario a 390 píxeles y cerrar el diálogo con Escape para confirmar que el foco regresa al botón que lo abrió.
+\end{enumerate}
+
+\clearpage
+\section{Anexo de capturas de pantalla}
+\label{anexo:capturas}
+
+Las capturas ilustran estados de trabajo del prototipo y no contienen datos de un almacén real. El saldo de siete unidades del formulario móvil corresponde al cierre del escenario. El mensaje de la Fig.~\ref{fig:error} se obtuvo al intentar retirar ocho unidades después de ese cierre, como comprobación adicional; esa operación no aparece en el historial.
+
+\captura{desktop.png}{Resumen en escritorio: indicadores, movimientos recientes y alertas}{fig:resumen}
+\captura{informe-inventario-vacio.png}{Catálogo vacío al comenzar sin datos de ejemplo}{fig:vacio}
+\captura{informe-alta.png}{Formulario de alta con diez unidades de stock inicial}{fig:alta}
+\captura{informe-edicion.png}{Edición de nombre y SKU sin editar directamente las existencias}{fig:editar}
+\captura{mobile-form.png}{Formulario de registro de movimientos en pantalla móvil}{fig:formulario}
+\captura{validation.png}{Rechazo de una salida por existencias insuficientes}{fig:error}
+\captura{history.png}{Historial guardado con los saldos resultantes en orden descendente de registro}{fig:historial}
+\captura{narrow.png}{Resumen adaptado a una pantalla de 320 píxeles de ancho}{fig:movil}
+
+\clearpage
+\end{document}
